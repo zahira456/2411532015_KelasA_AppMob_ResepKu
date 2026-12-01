@@ -10,6 +10,7 @@ import 'package:resepku/widgets/error_view.dart';
 import 'package:resepku/widgets/favorite_badge_button.dart';
 import 'package:resepku/widgets/recipe_grid_card.dart';
 import 'package:resepku/widgets/recipe_tile.dart';
+import 'package:resepku/providers/settings_provider.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -19,7 +20,6 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  bool _isGrid = false;
   late Future<List<Recipe>> _recipesFuture;
 
   @override
@@ -71,46 +71,57 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
+    final isGrid = settings.isGrid;
     return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          children: [
-            Image.asset('assets/images/logo.png', height: 32),
-            const SizedBox(width: 8),
-            const Text('ResepKu'),
-          ],
+      
+appBar: AppBar(
+  title: Row(
+    children: [
+      Image.asset('assets/images/logo.png', height: 32),
+      const SizedBox(width: 8),
+      const Expanded(
+        child: Text(
+          'ResepKu',
+          overflow: TextOverflow.ellipsis,
         ),
-        actions: [
-          IconButton(
-            tooltip: _isGrid ? 'Tampilan list' : 'Tampilan grid',
-            icon: Icon(_isGrid ? Icons.view_list : Icons.grid_view),
-            onPressed: () => setState(() => _isGrid = !_isGrid),
-          ),
-          const FavoriteBadgeButton(),
-          IconButton(
-            tooltip: 'Pengaturan',
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const SettingsPage(),
-              ),
-            ),
-          ),
-          IconButton(
-  icon: const Icon(Icons.search),
-  tooltip: 'Cari resep',
-  onPressed: () {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const SearchPage(),
       ),
-    );
-  },
+    ],
+  ),
+  actions: [
+    IconButton(
+      tooltip: isGrid ? 'Tampilan list' : 'Tampilan grid',
+      icon: Icon(
+        isGrid ? Icons.view_list : Icons.grid_view,
+      ),
+      onPressed: () => settings.setGrid(!isGrid),
+    ),
+    const FavoriteBadgeButton(),
+    IconButton(
+      tooltip: 'Pengaturan',
+      icon: const Icon(Icons.settings_outlined),
+      onPressed: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const SettingsPage(),
+        ),
+      ),
+    ),
+    IconButton(
+      icon: const Icon(Icons.search),
+      tooltip: 'Cari resep',
+      onPressed: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const SearchPage(),
+          ),
+        );
+      },
+    ),
+  ],
 ),
-        ],
-      ),
+
 
       body: FutureBuilder<List<Recipe>>(
         future: _recipesFuture,
@@ -142,7 +153,7 @@ class _HomePageState extends State<HomePage> {
 
           return RefreshIndicator(
             onRefresh: _refresh,
-            child: _isGrid
+            child: isGrid
                 ? _buildGrid(recipes)
                 : _buildList(recipes),
           );

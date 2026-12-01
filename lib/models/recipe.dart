@@ -30,7 +30,7 @@ class Recipe {
 
   int get totalTimeMinutes => prepTimeMinutes + cookTimeMinutes;
 
-  factory Recipe.fromJson(Map<String, dynamic> json) {
+   factory Recipe.fromJson(Map<String, dynamic> json) {
     return Recipe(
       id: json['id'] as int,
       name: json['name'] as String,
@@ -50,4 +50,22 @@ class Recipe {
       ),
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'cuisine': cuisine,
+      'difficulty': difficulty,
+      'prepTimeMinutes': prepTimeMinutes,
+      'cookTimeMinutes': cookTimeMinutes,
+      'servings': servings,
+      'caloriesPerServing': caloriesPerServing,
+      'rating': rating,
+      'image': image,
+      'ingredients': ingredients,
+      'instructions': instructions,
+    };
+  }
+
 }
